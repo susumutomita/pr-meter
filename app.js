@@ -1,6 +1,6 @@
-import { count, countFactory, createClient, recentMonths, revertRate, isUserName, shiftMonth } from './count.js';
-import { texts } from './lang.js';
-import { badges, drawCard, percent, resultUrl, shareText, xUrl } from './share.js';
+import { count, countFactory, createClient, recentMonths, revertRate, isUserName, shiftMonth } from './count.js?v=1';
+import { texts } from './lang.js?v=1';
+import { badges, drawCard, percent, resultUrl, shareText, xUrl } from './share.js?v=1';
 
 const $ = (id) => document.getElementById(id);
 const t = texts[document.documentElement.lang];

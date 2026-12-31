@@ -24,8 +24,9 @@ GitHubの検索は、ログインなしだと1分に10回、1つの条件で1,00
 ## 動かす
 
 ```sh
-npm start   # http://localhost:8000
-npm test    # Node.js 22以上。追加のパッケージは不要
+npm start      # http://localhost:8000
+npm test       # Node.js 22以上。追加のパッケージは不要
+npm run bump   # 公開の前に。見る人の手元の古い部品と混ざるのを防ぐ
 ```
 
 ## 公開する

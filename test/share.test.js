@@ -69,3 +69,11 @@ test('途中の月と、まだ数えていないときは、AIのバッジを出
   assert.deepEqual(badges(one, { ai: 3000 }, en, false).map((b) => b.kind), ['all', 'month']);
   assert.deepEqual(badges(one, undefined, en, true).map((b) => b.kind), ['all', 'month']);
 });
+
+test('部品のURLの版がすべてそろっている', () => {
+  const versions = ['index.html', 'ja/index.html', 'app.js', 'share.js'].flatMap((f) =>
+    [...readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').matchAll(/(?:from '|href="|src=")(?:\.\.?\/)?[a-z]+\.(?:js|css)(?:\?v=(\d+))?['"]/g)].map((m) => m[1]));
+  assert.equal(versions.length, 8);
+  assert.equal(new Set(versions).size, 1);
+  assert.ok(versions[0]);
+});

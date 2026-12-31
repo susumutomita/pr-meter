@@ -24,8 +24,9 @@ Without a login, GitHub allows 10 searches a minute and 1,000 results per search
 ## Run it
 
 ```sh
-npm start   # http://localhost:8000
-npm test    # Node.js 22 or later, no packages needed
+npm start      # http://localhost:8000
+npm test       # Node.js 22 or later, no packages needed
+npm run bump   # before publishing: stops browsers mixing old and new files
 ```
 
 ## Publish it

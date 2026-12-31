@@ -1,6 +1,6 @@
 // 結果を人に見せる形にする。文とURLと画像を作るだけで、投稿はしない。
 // t は lang.js の texts.en か texts.ja。
-import { revertRate } from './count.js';
+import { revertRate } from './count.js?v=1';
 
 export const SITE = 'https://susumutomita.github.io/pr-meter/';
 const num = (n) => n.toLocaleString('en-US');
