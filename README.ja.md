@@ -11,6 +11,10 @@ https://susumutomita.github.io/pr-meter/ja/
 
 HTML、CSS、JavaScriptだけで動きます。サーバー、ログイン、ビルドは要りません。見る人のブラウザがGitHubの公開APIに直接問い合わせます。
 
+## READMEに貼れるバッジ
+
+ユーザー名を数えて「README用バッジ」を押し、Markdownをコピーします。全期間のバッジは数字が自動で変わります。月のバッジは、数えた月に固定です。画像は[Shields.io](https://shields.io/)が作ります。
+
 ## 数え方
 
 画面の「数え方」に書いてあります。計算は `count.js`、画面と共有の文は `lang.js`、動かない文は `index.html`（英語）と `ja/index.html`（日本語）にあります。

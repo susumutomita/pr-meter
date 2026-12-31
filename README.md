@@ -11,6 +11,10 @@ https://susumutomita.github.io/pr-meter/
 
 It is plain HTML, CSS and JavaScript. There is no server, login or build step. The visitor's browser asks GitHub's public API directly.
 
+## README badges
+
+Count a username, press **README badge**, and copy the Markdown. The all-time badge updates by itself. The monthly badges stay on the month you counted. [Shields.io](https://shields.io/) draws the badges.
+
 ## How it counts
 
 The page explains it under "How it counts". The counting is in `count.js`. Wording that changes is in `lang.js`, and fixed wording is in `index.html` (English) and `ja/index.html` (Japanese).

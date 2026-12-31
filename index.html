@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com https://img.shields.io data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Enter a GitHub username to see monthly merged PRs, contributors, rollback rate and four metrics for the AI era.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PR Meter">
@@ -56,11 +56,16 @@
       <a class="button" id="post" target="_blank" rel="noopener">Share on X</a>
       <button type="button" id="picture">Make an image</button>
       <button type="button" id="copy">Copy result</button>
+      <button type="button" id="badge">README badge</button>
     </div>
     <figure id="card" hidden>
       <img id="card-image" alt="">
       <figcaption><a id="card-save">Save the image</a> and attach it to your post.</figcaption>
     </figure>
+    <div id="badges" hidden>
+      <h3>Badges for your GitHub README</h3>
+      <ul id="badge-list"></ul>
+    </div>
     <form id="again" novalidate>
       <label for="again-user">Now count yours
         <input id="again-user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GitHub username" enterkeyhint="go">
@@ -105,7 +110,7 @@
       <li>“Without an approving review” means that no GitHub approval was given before the merge. For people who work alone it is close to 100%.</li>
       <li>Use these numbers to compare your own team with its last month. Splitting work into smaller PRs raises the count, so they don’t rank or rate people or teams.</li>
     </ul>
-    <p>The username you enter goes only to GitHub and is not kept by this site. GitHub limits how many searches can run in a short time, so counting several people in a row can mean a wait.</p>
+    <p>The username you enter goes only to GitHub and is not kept by this site. If you open the README badges, it also goes to Shields.io, which draws them. GitHub limits how many searches can run in a short time, so counting several people in a row can mean a wait.</p>
   </section>
 </main>
 <script type="module" src="app.js"></script>

@@ -82,3 +82,11 @@ a{color:var(--green-dark)}
 .top a{padding:8px 0}
 :lang(en) .board h2{letter-spacing:0}
 :lang(en) body,body:lang(en){line-break:auto}
+#badges h3{margin:20px 0 0}
+#badge-list{list-style:none;margin:0;padding:0}
+#badge-list li{padding:12px 0;border-bottom:1px solid var(--line)}
+#badge-list img{display:block;height:20px;max-width:100%}
+#badge-list p{margin:6px 0;font-size:14px;color:var(--soft)}
+#badge-list div{display:flex;gap:8px}
+#badge-list input{font:14px/1 ui-monospace,Menlo,Consolas,monospace}
+#badge-list button{flex:none;min-width:88px;padding:0 12px}

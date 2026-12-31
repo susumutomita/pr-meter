@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com https://img.shields.io data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="GitHubのユーザー名を入れると、月間のマージ済みPR、参加人数、個人のPR数、ロールバック率と、AI時代の開発の指標が分かります。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PRメーター">
@@ -56,11 +56,16 @@
       <a class="button" id="post" target="_blank" rel="noopener">Xで共有</a>
       <button type="button" id="picture">画像にする</button>
       <button type="button" id="copy">結果をコピー</button>
+      <button type="button" id="badge">README用バッジ</button>
     </div>
     <figure id="card" hidden>
       <img id="card-image" alt="">
       <figcaption><a id="card-save">画像を保存</a>してXの投稿に付けられます。</figcaption>
     </figure>
+    <div id="badges" hidden>
+      <h3>GitHubのREADMEに貼れるバッジ</h3>
+      <ul id="badge-list"></ul>
+    </div>
     <form id="again" novalidate>
       <label for="again-user">次は自分の分を数える
         <input id="again-user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GitHubのユーザー名" enterkeyhint="go">
@@ -105,7 +110,7 @@
       <li>承認なしは、GitHubの承認レビューが付かずにマージされたPRです。1人で開発していると、ほぼ100%になります。</li>
       <li>自分たちの先月と比べるための数字です。PRを細かく分ければ件数は増えるので、人やチームの優劣や評価には向きません。</li>
     </ul>
-    <p>入力したユーザー名はGitHubにだけ送られ、このサイトには残りません。GitHubに短時間で問い合わせられる回数に上限があるので、続けて調べると待つことがあります。</p>
+    <p>入力したユーザー名はGitHubにだけ送られ、このサイトには残りません。README用バッジを開いたときは、バッジの画像を作るShields.ioにも送られます。GitHubに短時間で問い合わせられる回数に上限があるので、続けて調べると待つことがあります。</p>
   </section>
 </main>
 <script type="module" src="../app.js"></script>

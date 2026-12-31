@@ -24,6 +24,37 @@ export function shareText(r, f, t) {
 export const xUrl = (r, f, t) =>
   `https://x.com/intent/post?text=${encodeURIComponent(shareText(r, f, t))}&url=${encodeURIComponent(resultUrl(r, t))}`;
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const SHIELDS = 'https://img.shields.io';
+const COLOR = '007a3d';
+
+/** Shields.ioに、見る人が開いたときのGitHubの検索件数を描かせる。 */
+const liveBadge = (query, label) =>
+  `${SHIELDS}/github/issues-search?query=${encodeURIComponent(query)}&label=${encodeURIComponent(label)}&color=${COLOR}`;
+
+/** 数えた値をそのまま描く。あとで変わらない。 */
+const fixedBadge = (label, value) =>
+  `${SHIELDS}/badge/${[label, value].map((s) => encodeURIComponent(s.replace(/-/g, '--').replace(/_/g, '__'))).join('-')}-${COLOR}`;
+
+/**
+ * READMEに貼るバッジ。バッジの文はどちらの画面でも英語で、押すと見ている言語の結果が開く。
+ * GitHubの検索は「直近30日」のような動く期間を受け付けないので、自動で変わるのは全期間の件数だけ。
+ */
+export function badges(r, f, t, monthIsOver) {
+  const [y, m] = r.month.split('-');
+  const month = `${SHORT_MONTHS[Number(m) - 1]} ${y}`;
+  const user = encodeURIComponent(r.user.login);
+  const list = [
+    { kind: 'all', alt: 'Public merged PRs', image: liveBadge(`author:${r.user.login} is:pr is:merged is:public`, 'public merged PRs'), link: `${SITE}${t.path}?user=${user}` },
+    { kind: 'month', alt: `Merged PRs in ${month}`, image: liveBadge(r.queries.mine, `merged PRs in ${month}`), link: resultUrl(r, t) },
+  ];
+  if (monthIsOver && f?.ai !== undefined) {
+    const value = `${f.ai < r.mine ? 'at least ' : ''}${percent(f.ai, r.mine)}`;
+    list.push({ kind: 'ai', alt: `PRs with AI traces in ${month}: ${value}`, image: fixedBadge(`AI traces in ${month}`, value), link: resultUrl(r, t) });
+  }
+  return list.map((b) => ({ ...b, markdown: `[![${b.alt}](${b.image})](${b.link})` }));
+}
+
 /** 1200×630の画像に、マージ記録表を描く。 */
 export function drawCard(canvas, r, f, t) {
   canvas.width = 1200;

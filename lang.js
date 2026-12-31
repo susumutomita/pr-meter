@@ -51,6 +51,13 @@ const en = {
   copy: 'Copy result',
   copied: 'Copied',
   copyFailed: 'Could not copy',
+  badge: {
+    all: 'Updates by itself. All public merged PRs so far.',
+    month: (m) => `Stays on ${m}. Shows the personal merged PRs.`,
+    ai: (m) => `Stays on ${m}. Shows the value counted now.`,
+    code: 'Markdown',
+    copy: 'Copy',
+  },
   share: {
     title: (user, month) => `${user} in ${month}`,
     team: (n) => `Merged PRs, everyone: ${n}`,
@@ -116,6 +123,13 @@ const ja = {
   copy: '結果をコピー',
   copied: 'コピーしました',
   copyFailed: 'コピーできませんでした',
+  badge: {
+    all: '数字が自動で変わります。これまでの公開PRのマージ数です。',
+    month: (m) => `${m}に固定です。個人のマージ済みPRの数が出ます。`,
+    ai: (m) => `${m}に固定です。いま数えた値を残します。`,
+    code: 'Markdown',
+    copy: 'コピー',
+  },
   share: {
     title: (user, month) => `${user}の${month}`,
     team: (n) => `全体のマージ済みPR ${n}件`,

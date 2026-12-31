@@ -1,6 +1,6 @@
 import { count, countFactory, createClient, recentMonths, revertRate, isUserName, shiftMonth } from './count.js';
 import { texts } from './lang.js';
-import { drawCard, percent, resultUrl, shareText, xUrl } from './share.js';
+import { badges, drawCard, percent, resultUrl, shareText, xUrl } from './share.js';
 
 const $ = (id) => document.getElementById(id);
 const t = texts[document.documentElement.lang];
@@ -51,6 +51,8 @@ function reset() {
   $('details').hidden = true;
   $('share').hidden = true;
   $('card').hidden = true;
+  $('badges').hidden = true;
+  $('badge-list').replaceChildren();
 }
 
 function showWho(user, month) {
@@ -143,18 +145,52 @@ function showFactory(r, f) {
   }));
 }
 
+async function copy(button, text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = t.copied;
+  } catch {
+    button.textContent = t.copyFailed;
+  }
+  setTimeout(() => { button.textContent = label; }, 2000);
+}
+
+/** 見本の画像はShields.ioから届く。名前を送ることになるので、ボタンを押すまで読み込まない。 */
+function showBadges(r, f) {
+  const list = badges(r, f, t, r.month !== months[0]);
+  if ($('badge-list').children.length === list.length) return;
+  $('badge-list').replaceChildren(...list.map((b) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.src = b.image;
+    img.alt = b.alt;
+    const note = document.createElement('p');
+    note.textContent = b.kind === 'all' ? t.badge.all : t.badge[b.kind](t.month(r.month));
+    const code = document.createElement('input');
+    code.readOnly = true;
+    code.value = b.markdown;
+    code.setAttribute('aria-label', `${t.badge.code}: ${b.alt}`);
+    code.onfocus = () => code.select();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = t.badge.copy;
+    button.onclick = () => copy(button, b.markdown, t.badge.copy);
+    const line = document.createElement('div');
+    line.append(code, button);
+    li.append(img, note, line);
+    return li;
+  }));
+}
+
 function showShare(r, f) {
   $('post').href = xUrl(r, f, t);
   $('share').hidden = false;
-  $('copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(`${shareText(r, f, t)}\n${resultUrl(r, t)}`);
-      $('copy').textContent = t.copied;
-    } catch {
-      $('copy').textContent = t.copyFailed;
-    }
-    setTimeout(() => { $('copy').textContent = t.copy; }, 2000);
+  $('copy').onclick = () => copy($('copy'), `${shareText(r, f, t)}\n${resultUrl(r, t)}`, t.copy);
+  $('badge').onclick = () => {
+    $('badges').hidden = false;
+    showBadges(r, f);
   };
+  if (!$('badges').hidden) showBadges(r, f);
   $('picture').onclick = () => {
     const canvas = document.createElement('canvas');
     drawCard(canvas, r, f, t);
