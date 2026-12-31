@@ -1,27 +1,29 @@
-# PRメーター
+# PR Meter
 
-GitHubのユーザー名を入れると、ひと月の開発の記録が出るサイトです。結果はXで共有できます。
+[日本語](README.ja.md)
+
+Enter a GitHub username to see one month of merged pull requests. You can share the result on X.
 
 https://susumutomita.github.io/pr-meter/
 
-- 月間のマージ済みPR、開発に参加した人、個人のマージ済みPR、ロールバック率
-- AI時代の4指標: 量（1人あたりのマージ済みPR）、速さ（開いてからマージまで）、安定（ロールバック率の目安）、AIの割合（AIの跡があるPR）
+- Monthly merged PRs, contributors, personal merged PRs and rollback rate
+- Four metrics for the AI era: volume (merged PRs per person), speed (from opening to merging), stability (an estimated rollback rate) and AI share (PRs with AI traces)
 
-HTML、CSS、JavaScriptだけで動きます。サーバー、ログイン、ビルドは要りません。見る人のブラウザがGitHubの公開APIに直接問い合わせます。
+It is plain HTML, CSS and JavaScript. There is no server, login or build step. The visitor's browser asks GitHub's public API directly.
 
-## 数え方
+## How it counts
 
-画面の「数え方」に書いてあります。計算は `count.js` にまとまっています。
+The page explains it under "How it counts". The counting is in `count.js`. Wording that changes is in `lang.js`, and fixed wording is in `index.html` (English) and `ja/index.html` (Japanese).
 
-GitHubの検索は、ログインなしだと1分に10回、1つの条件で1,000件までです。そのため、見つけた人を条件から外して検索し直し、少ない回数で全員を数えます。上限に当たったら、明けるまで待って続けます。1人を調べるのに8〜20回の検索を使うので、待ち時間を含めて1〜2分かかることがあります。
+Without a login, GitHub allows 10 searches a minute and 1,000 results per search. To count everyone in few searches, the page excludes the people it has already found and searches again. When it reaches the limit, it waits and then continues. One person takes 8 to 20 searches, so a full result can take one to two minutes.
 
-## 動かす
+## Run it
 
 ```sh
 npm start   # http://localhost:8000
-npm test    # Node.js 22以上。追加のパッケージは不要
+npm test    # Node.js 22 or later, no packages needed
 ```
 
-## 公開する
+## Publish it
 
-このフォルダをそのまま静的サイトとして置きます。GitHub Pagesなら、Settings > Pages で `main` ブランチの `/ (root)` を選びます。
+Serve this folder as a static site. On GitHub Pages, choose the `main` branch and `/ (root)` under Settings > Pages.

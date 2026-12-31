@@ -1,8 +1,10 @@
 import { count, countFactory, createClient, recentMonths, revertRate, isUserName, shiftMonth } from './count.js';
-import { drawCard, monthLabel as label, percent, resultUrl, shareText, xUrl } from './share.js';
+import { texts } from './lang.js';
+import { drawCard, percent, resultUrl, shareText, xUrl } from './share.js';
 
 const $ = (id) => document.getElementById(id);
-const num = (n) => n.toLocaleString('ja-JP');
+const t = texts[document.documentElement.lang];
+const num = (n) => n.toLocaleString('en-US');
 const months = recentMonths(Date.now(), 13);
 let running = null;
 
@@ -28,7 +30,7 @@ function plates(id, value, unit = '', before = '') {
   if (unit) parts.push(words(unit));
   const spoken = document.createElement('span');
   spoken.className = 'sr';
-  spoken.textContent = value === null ? 'まだ数えていません' : `${before}${value}${unit}`;
+  spoken.textContent = value === null ? t.notCounted : [before, value, unit].filter(Boolean).join(t.gap);
   el.replaceChildren(spoken, ...parts);
 }
 
@@ -38,13 +40,13 @@ function status(text, isError = false) {
 }
 
 function reset() {
-  plates('team', null, '件');
-  plates('people', null, '人');
-  plates('mine', null, '件');
+  plates('team', null, t.units.pr);
+  plates('people', null, t.units.people);
+  plates('mine', null, t.units.pr);
   plates('rate', null);
   $('who').replaceChildren();
-  $('team-note').textContent = '関わったリポジトリの合計';
-  $('rate-note').textContent = '題名から見つけた目安';
+  $('team-note').textContent = t.teamNote();
+  $('rate-note').textContent = t.rateNote;
   $('factory').hidden = true;
   $('details').hidden = true;
   $('share').hidden = true;
@@ -53,7 +55,7 @@ function reset() {
 
 function showWho(user, month) {
   const name = document.createElement('span');
-  name.textContent = `${user.login}さん、${label(month)}${month === months[0] ? '（途中）' : ''}`;
+  name.textContent = t.who(user.login, t.month(month)) + (month === months[0] ? t.soFar : '');
   const nodes = [name];
   if (user.avatar) {
     const img = document.createElement('img');
@@ -67,11 +69,11 @@ function showWho(user, month) {
 function showRate(r) {
   const rate = revertRate(r);
   if (rate) {
-    plates('rate', rate.fraction, '', '約');
-    $('rate-note').textContent = `題名から見つけた目安。${num(r.reverts.length)}件${r.revertsAtLeast ? '以上' : ''}、${rate.percent}`;
+    plates('rate', rate.fraction, '', t.units.about);
+    $('rate-note').textContent = t.rateFound(r.reverts.length, r.revertsAtLeast, rate.percent);
   } else {
-    plates('rate', '0', '件');
-    $('rate-note').textContent = '題名が「Revert」で始まるPRは見つかりませんでした';
+    plates('rate', '0', t.units.pr);
+    $('rate-note').textContent = t.rateNone;
   }
 }
 
@@ -89,10 +91,10 @@ function list(id, entries) {
 }
 
 function showDetails(r) {
-  $('repos-title').textContent = `関わったリポジトリ（${num(r.repos.length)}個${r.reposLeftOut ? '。多いので一部だけ数えました' : ''}）`;
+  $('repos-title').textContent = t.repos(r.repos.length, r.reposLeftOut);
   list('repos', r.repos.map((x) => ({ text: x, url: `https://github.com/${x}` })));
   $('reverts-box').hidden = !r.reverts.length;
-  $('reverts-title').textContent = `取り消しと数えたPR（${num(r.reverts.length)}件）`;
+  $('reverts-title').textContent = t.reverts(r.reverts.length);
   list('reverts', r.reverts.map((x) => ({ text: `${x.repo} #${x.number} ${x.title}`, url: x.url })));
   const search = (q) => `https://github.com/search?type=pullrequests&q=${encodeURIComponent(q)}`;
   $('link-team').href = search(r.queries.team);
@@ -101,10 +103,10 @@ function showDetails(r) {
 }
 
 function duration(minutes) {
-  if (minutes < 1) return '1分未満';
-  if (minutes < 60) return `${Math.round(minutes)}分`;
-  if (minutes < 48 * 60) return `${(minutes / 60).toFixed(1)}時間`;
-  return `${(minutes / 1440).toFixed(1)}日`;
+  if (minutes < 1) return t.underMinute;
+  if (minutes < 60) return t.minutes(Math.round(minutes));
+  if (minutes < 48 * 60) return t.hours((minutes / 60).toFixed(1));
+  return t.days((minutes / 1440).toFixed(1));
 }
 
 function showFactory(r, f) {
@@ -113,15 +115,15 @@ function showFactory(r, f) {
   const set = (id, text) => { $(id).textContent = text; };
   const share = (part, whole) => (part === undefined ? wait : percent(part, whole));
   const rate = revertRate(r);
-  set('per', `${r.peopleAtLeast ? '最大' : ''}${num(Number(f.perPerson.toFixed(f.perPerson < 10 ? 1 : 0)))}件`);
-  set('own', `${num(r.mine)}件`);
-  set('team-lead', f.teamLead === null ? '不明' : duration(f.teamLead));
+  set('per', t[r.peopleAtLeast ? 'atMost' : 'prs'](num(Number(f.perPerson.toFixed(f.perPerson < 10 ? 1 : 0)))));
+  set('own', t.prs(num(r.mine)));
+  set('team-lead', f.teamLead === null ? t.unknown : duration(f.teamLead));
   set('lead', duration(f.lead));
-  set('stable', rate ? `約${rate.fraction}` : '0件');
+  set('stable', rate ? t.about(rate.fraction) : t.noReverts);
   set('team-ai', share(f.teamAi, r.team));
   set('ai', share(f.ai, r.mine));
   set('unapproved', f.approved === undefined ? ''
-    : `承認レビューなしでマージされた個人のPRは${percent(r.mine - f.approved, r.mine)}でした（${num(r.mine)}件のうち${num(r.mine - f.approved)}件）。`);
+    : t.unapproved(percent(r.mine - f.approved, r.mine), r.mine - f.approved, r.mine));
   const max = Math.max(1, ...(f.trend ?? []).map((t) => t.count));
   const rows = f.trend ?? [-5, -4, -3, -2, -1, 0].map((n) => ({ month: shiftMonth(r.month, n), count: null }));
   $('trend').replaceChildren(...rows.map((t) => {
@@ -142,26 +144,25 @@ function showFactory(r, f) {
 }
 
 function showShare(r, f) {
-  $('post').href = xUrl(r, f);
+  $('post').href = xUrl(r, f, t);
   $('share').hidden = false;
   $('copy').onclick = async () => {
     try {
-      await navigator.clipboard.writeText(`${shareText(r, f)}
-${resultUrl(r)}`);
-      $('copy').textContent = 'コピーしました';
+      await navigator.clipboard.writeText(`${shareText(r, f, t)}\n${resultUrl(r, t)}`);
+      $('copy').textContent = t.copied;
     } catch {
-      $('copy').textContent = 'コピーできませんでした';
+      $('copy').textContent = t.copyFailed;
     }
-    setTimeout(() => { $('copy').textContent = '結果をコピー'; }, 2000);
+    setTimeout(() => { $('copy').textContent = t.copy; }, 2000);
   };
   $('picture').onclick = () => {
     const canvas = document.createElement('canvas');
-    drawCard(canvas, r, f);
+    drawCard(canvas, r, f, t);
     canvas.toBlob((blob) => {
       URL.revokeObjectURL($('card-image').src);
       const url = URL.createObjectURL(blob);
       $('card-image').src = url;
-      $('card-image').alt = shareText(r, f);
+      $('card-image').alt = shareText(r, f, t);
       $('card-save').href = url;
       $('card-save').download = `pr-meter-${r.user.login}-${r.month}.png`;
       $('card').hidden = false;
@@ -169,20 +170,12 @@ ${resultUrl(r)}`);
   };
 }
 
-const MESSAGES = {
-  'not-found': (n) => `「${n}」は見つかりませんでした。つづりを確かめてください。非公開にしている人は数えられません。`,
-  'not-person': (n) => `「${n}」は組織かボットです。個人のユーザー名を入れてください。`,
-  'rate-limit': () => 'GitHubの回数制限が続いています。数分たってから、もう一度押してください。',
-  network: () => 'GitHubにつながりませんでした。通信を確かめて、もう一度押してください。',
-  github: () => 'GitHubがエラーを返しました。少し待って、もう一度押してください。',
-};
-
 async function run(name, month) {
   running?.abort();
   const mine = (running = new AbortController());
   const alive = () => running === mine;
   reset();
-  let doing = 'ユーザーを探しています';
+  let doing = t.steps.user;
   const say = (text) => { doing = text; if (alive()) status(text); };
   const client = createClient({
     fetch: (url, init) => fetch(url, { ...init, signal: mine.signal }),
@@ -191,7 +184,7 @@ async function run(name, month) {
       const t = setTimeout(ok, ms);
       mine.signal.addEventListener('abort', () => { clearTimeout(t); ng(new DOMException('', 'AbortError')); }, { once: true });
     }),
-    onWait: (left) => { if (alive()) status(left ? `${doing}。GitHubの回数制限のため、あと${left}秒待って続けます` : doing); },
+    onWait: (left) => { if (alive()) status(left ? t.waiting(doing, left) : doing); },
   });
   say(doing);
   let result;
@@ -199,43 +192,52 @@ async function run(name, month) {
     result = await count(client, name, month, (p) => {
       if (!alive()) return;
       if (p.user) showWho(p.user, month);
-      if (p.mine !== undefined) plates('mine', num(p.mine), '件');
-      if (p.repos) $('team-note').textContent = `関わったリポジトリ${num(p.repos.length)}個の合計`;
-      if (p.team !== undefined) plates('team', num(p.team), '件');
-      if (p.people) plates('people', num(p.people), p.step === 'people' || p.peopleAtLeast ? '人以上' : '人');
-      say({ mine: '個人のPRを数えています', people: '参加した人を数えています', reverts: '取り消したPRを探しています' }[p.step]);
+      if (p.mine !== undefined) plates('mine', num(p.mine), t.units.pr);
+      if (p.repos) $('team-note').textContent = t.teamNote(p.repos.length);
+      if (p.team !== undefined) plates('team', num(p.team), t.units.pr);
+      if (p.people) {
+        const more = p.step === 'people' || p.peopleAtLeast;
+        plates('people', num(p.people), t.units.people + (more ? t.units.atLeastAfter : ''), more ? t.units.atLeastBefore : '');
+      }
+      say(t.steps[p.step]);
     });
     if (!alive()) return;
     if (!result.mine) {
-      plates('mine', '0', '件');
-      status(`${label(month)}に公開リポジトリでマージされたPRはありません。ほかの月も選べます。`);
+      plates('mine', '0', t.units.pr);
+      status(t.none(t.month(month)));
       return;
     }
     showRate(result);
     showDetails(result);
     showShare(result);
-    say('AI時代の指標を数えています');
+    say(t.steps.factory);
     const factory = await countFactory(client, result, (f) => {
       if (!alive()) return;
       showFactory(result, f);
       showShare(result, f);
     });
-    if (alive()) status(factory.incomplete ? '数え終わりました。GitHubの検索が途中で時間切れになったので、少なめに出ているかもしれません。' : '数え終わりました。');
+    if (alive()) status(factory.incomplete ? t.doneIncomplete : t.done);
   } catch (e) {
     if (!alive() || e.name === 'AbortError') return;
     if (!e.kind) console.error(e);
-    const text = (MESSAGES[e.kind] ?? MESSAGES.github)(name);
-    status(result ? `4つの数字までは数えました。${text}` : text, true);
+    const text = (t.errors[e.kind] ?? t.errors.github)(name);
+    status(result ? t.partial + text : text, true);
   }
 }
 
-for (const m of months) $('month').add(new Option(`${label(m)}${m === months[0] ? '（途中）' : ''}`, m));
+for (const m of months) $('month').add(new Option(t.month(m) + (m === months[0] ? t.soFar : ''), m));
+
+/** 言語を切り替えても、見ている結果を引き継ぐ。 */
+function keepResultInLanguageLink() {
+  $('lang').href = $('lang').getAttribute('href').replace(/\?.*$/, '') + location.search;
+}
 
 function fromAddress() {
   const p = new URLSearchParams(location.search);
   const month = months.includes(p.get('month')) ? p.get('month') : months[1];
   $('month').value = month;
   const user = (p.get('user') ?? '').trim();
+  keepResultInLanguageLink();
   $('user').value = user;
   if (user) submit(false);
 }
@@ -247,13 +249,14 @@ function submit(remember) {
     running?.abort();
     running = null;
     reset();
-    status(name ? 'GitHubのユーザー名は、半角の英数字とハイフンです。' : 'GitHubのユーザー名を入れてください。', true);
+    status(name ? t.badName : t.empty, true);
     $('user').focus();
     return;
   }
   const month = $('month').value;
   if (remember) {
     try { history.pushState(null, '', `?user=${encodeURIComponent(name)}&month=${month}`); } catch { /* ファイルとして開いたとき */ }
+    keepResultInLanguageLink();
   }
   run(name, month);
 }

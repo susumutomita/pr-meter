@@ -1,82 +1,86 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; img-src 'self' https://avatars.githubusercontent.com data: blob:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="GitHubのユーザー名を入れると、月間のマージ済みPR、参加人数、個人のPR数、ロールバック率と、AI時代の開発の指標が分かります。">
+<meta name="description" content="Enter a GitHub username to see monthly merged PRs, contributors, rollback rate and four metrics for the AI era.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="PRメーター">
+<meta property="og:site_name" content="PR Meter">
 <meta property="og:url" content="https://susumutomita.github.io/pr-meter/">
-<meta property="og:title" content="PRメーター">
-<meta property="og:description" content="GitHubのユーザー名を入れると、月間のPR数、ロールバック率、AIの跡があるPRの割合が分かります。">
-<meta property="og:image" content="https://susumutomita.github.io/pr-meter/og.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="PR Meter">
+<meta property="og:description" content="Enter a GitHub username. See merged PRs per month, rollback rate and the share of PRs with AI traces.">
+<meta property="og:image" content="https://susumutomita.github.io/pr-meter/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="緑の枠の「マージ記録表」。月間のマージ済みPR、参加した人、個人のPR、ロールバック率の札が並ぶ。">
+<meta property="og:image:alt" content="A green-framed merge record board with number plates for monthly merged PRs, contributors, personal PRs and rollback rate.">
 <meta name="twitter:card" content="summary_large_image">
-<title>PRメーター</title>
+<title>PR Meter</title>
+<link rel="alternate" hreflang="en" href="https://susumutomita.github.io/pr-meter/">
+<link rel="alternate" hreflang="ja" href="https://susumutomita.github.io/pr-meter/ja/">
+<link rel="alternate" hreflang="x-default" href="https://susumutomita.github.io/pr-meter/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23007a3d'/%3E%3Cpath d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>PRメーター</h1>
-  <p>GitHubのユーザー名を入れると、ひと月の開発の記録が出ます。</p>
+  <div class="top"><h1>PR Meter</h1><a id="lang" href="ja/" hreflang="ja" lang="ja">日本語</a></div>
+  <p>Enter a GitHub username to see one month of merged pull requests.</p>
   <form id="form" novalidate>
-    <label for="user">ユーザー名
-      <input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例: poteto" enterkeyhint="go">
+    <label for="user">GitHub username
+      <input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. susumutomita" enterkeyhint="go">
     </label>
-    <label for="month">月
+    <label for="month">Month
       <select id="month" name="month"></select>
     </label>
-    <button type="submit">数える</button>
+    <button type="submit">Count</button>
   </form>
   <p id="status" role="status"></p>
 </header>
 
 <main>
   <section class="board" aria-labelledby="board-title">
-    <h2 id="board-title">マージ記録表</h2>
+    <h2 id="board-title">Merge record</h2>
     <p id="who"></p>
     <dl>
-      <div><dt>月間のマージ済みPR<small id="team-note">関わったリポジトリの合計</small></dt><dd id="team"></dd></div>
-      <div><dt>開発に参加した人<small id="people-note">同じリポジトリでPRがマージされた人</small></dt><dd id="people"></dd></div>
-      <div><dt>個人のマージ済みPR<small id="mine-note">この人が書いたPR</small></dt><dd id="mine"></dd></div>
-      <div><dt>ロールバック率<small id="rate-note">題名から見つけた目安</small></dt><dd id="rate"></dd></div>
+      <div><dt>Monthly merged PRs<small id="team-note">All repos this person worked in</small></dt><dd id="team"></dd></div>
+      <div><dt>Contributors<small id="people-note">People with a merged PR in the same repos</small></dt><dd id="people"></dd></div>
+      <div><dt>Personal merged PRs<small id="mine-note">PRs written by this person</small></dt><dd id="mine"></dd></div>
+      <div><dt>Rollback rate<small id="rate-note">An estimate, from PR titles</small></dt><dd id="rate"></dd></div>
     </dl>
   </section>
 
-  <section class="share" id="share" aria-label="結果を共有する" hidden>
+  <section class="share" id="share" aria-label="Share the result" hidden>
     <div class="actions">
-      <a class="button" id="post" target="_blank" rel="noopener">Xで共有</a>
-      <button type="button" id="picture">画像にする</button>
-      <button type="button" id="copy">結果をコピー</button>
+      <a class="button" id="post" target="_blank" rel="noopener">Share on X</a>
+      <button type="button" id="picture">Make an image</button>
+      <button type="button" id="copy">Copy result</button>
     </div>
     <figure id="card" hidden>
       <img id="card-image" alt="">
-      <figcaption><a id="card-save">画像を保存</a>してXの投稿に付けられます。</figcaption>
+      <figcaption><a id="card-save">Save the image</a> and attach it to your post.</figcaption>
     </figure>
     <form id="again" novalidate>
-      <label for="again-user">次は自分の分を数える
-        <input id="again-user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GitHubのユーザー名" enterkeyhint="go">
+      <label for="again-user">Now count yours
+        <input id="again-user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="GitHub username" enterkeyhint="go">
       </label>
-      <button type="submit">数える</button>
+      <button type="submit">Count</button>
     </form>
   </section>
 
   <section class="factory" id="factory" aria-labelledby="factory-title" hidden>
-    <h2 id="factory-title">AI時代の4指標</h2>
+    <h2 id="factory-title">Four metrics for the AI era</h2>
     <table>
-      <thead><tr><th scope="col">見るもの</th><th scope="col">全体</th><th scope="col">個人</th></tr></thead>
+      <thead><tr><th scope="col">Metric</th><th scope="col">Everyone</th><th scope="col">Personal</th></tr></thead>
       <tbody>
-        <tr><th scope="row">量<small id="per-note">マージ済みPR。全体は1人あたり</small></th><td id="per"></td><td id="own"></td></tr>
-        <tr><th scope="row">速さ<small id="lead-note">PRを開いてからマージまで</small></th><td id="team-lead"></td><td id="lead"></td></tr>
-        <tr><th scope="row">安定<small>ロールバック率の目安</small></th><td id="stable"></td><td class="none">全体だけ</td></tr>
-        <tr><th scope="row">AIの割合<small>AIの跡があるPR。少なくとも</small></th><td id="team-ai"></td><td id="ai"></td></tr>
+        <tr><th scope="row">Volume<small id="per-note">Merged PRs. “Everyone” is per person</small></th><td id="per"></td><td id="own"></td></tr>
+        <tr><th scope="row">Speed<small id="lead-note">From opening a PR to merging it</small></th><td id="team-lead"></td><td id="lead"></td></tr>
+        <tr><th scope="row">Stability<small>Rollback rate, an estimate</small></th><td id="stable"></td><td class="none">Not split out</td></tr>
+        <tr><th scope="row">AI share<small>PRs with AI traces, at least</small></th><td id="team-ai"></td><td id="ai"></td></tr>
       </tbody>
     </table>
-    <h3>個人のマージ済みPR、6か月の動き</h3>
+    <h3>Personal merged PRs over six months</h3>
     <ol id="trend"></ol>
     <p id="unapproved"></p>
   </section>
@@ -84,24 +88,24 @@
   <section class="details" id="details" hidden>
     <details><summary id="repos-title"></summary><ul id="repos"></ul></details>
     <details id="reverts-box"><summary id="reverts-title"></summary><ul id="reverts"></ul></details>
-    <p>GitHubで同じ検索を開く: <a id="link-team" target="_blank" rel="noopener">全体のPR</a>、<a id="link-mine" target="_blank" rel="noopener">個人のPR</a></p>
+    <p>Open the same searches on GitHub: <a id="link-team" target="_blank" rel="noopener">all PRs</a>, <a id="link-mine" target="_blank" rel="noopener">personal PRs</a></p>
   </section>
 
   <section class="method">
-    <h2>数え方</h2>
+    <h2>How it counts</h2>
     <ul>
-      <li>公開リポジトリだけを数えます。仕事の非公開リポジトリは入らないので、実際より少なく出る人がいます。</li>
-      <li>月は日本時間で区切り、マージされた日で数えます。</li>
-      <li>「関わったリポジトリ」は、その月に本人のPRがマージされたリポジトリです。大きなOSSに1件出すと、そのOSS全体の数字が出ます。</li>
-      <li>ボットが書いたPRは、PRの数にも人数にも入れません。ふつうのアカウントで動いていて名前でも見分けられない自動処理は、人として数えます。</li>
-      <li>ロールバック率は、題名が「Revert」で始まるPRの割合です。別の題名で戻したPRや、PRを使わずに戻した変更は見つけられません。本番環境を戻した回数でもありません。</li>
-      <li>4指標は、DORAのFour Keysのように、速さと安定を並べて見る考え方を参考にしました。DORAの公式の指標ではありません。デプロイの回数や障害から戻すまでの時間は公開データから測れないので、PRで代わりに見ています。</li>
-      <li>速さは、新しい順に最大100件を見た真ん中の値です。下書きを早めに開く人は長く出ます。</li>
-      <li>AIの跡は、Claude Code、Codex、Cursor、Copilot、Devinが付けるブランチ名や本文の署名で見つけます。跡を残さない使い方は分からないので、実際はこれより多いことがあります。</li>
-      <li>承認なしは、GitHubの承認レビューが付かずにマージされたPRです。1人で開発していると、ほぼ100%になります。</li>
-      <li>自分たちの先月と比べるための数字です。PRを細かく分ければ件数は増えるので、人やチームの優劣や評価には向きません。</li>
+      <li>Only public repos are counted. Private work is not included, so many people will see fewer PRs than they really merged.</li>
+      <li>Months follow Japan time (UTC+9), and a PR belongs to the month it was merged.</li>
+      <li>“Repos they worked in” are the repos where this person had a PR merged that month. One PR to a large open source project brings in that whole project’s numbers.</li>
+      <li>PRs written by bots are left out of both the PR and people counts. Automation that runs on a normal account and has no bot-like name is counted as a person.</li>
+      <li>The rollback rate is the share of PRs whose title starts with “Revert”. Reverts with other titles, or made without a PR, are missed. It does not measure production rollbacks.</li>
+      <li>The four metrics borrow an idea from DORA’s four keys: look at speed and stability side by side. They are not official DORA metrics. Public data doesn’t show deployments or recovery times, so PRs stand in for them.</li>
+      <li>Speed is the median of up to 100 of the newest PRs. People who open drafts early will see longer times.</li>
+      <li>AI traces are the branch names and signatures that Claude Code, Codex, Cursor, Copilot and Devin leave. AI use that leaves no trace can’t be seen, so the real share may be higher.</li>
+      <li>“Without an approving review” means that no GitHub approval was given before the merge. For people who work alone it is close to 100%.</li>
+      <li>Use these numbers to compare your own team with its last month. Splitting work into smaller PRs raises the count, so they don’t rank or rate people or teams.</li>
     </ul>
-    <p>入力したユーザー名はGitHubにだけ送られ、このサイトには残りません。GitHubに短時間で問い合わせられる回数に上限があるので、続けて調べると待つことがあります。</p>
+    <p>The username you enter goes only to GitHub and is not kept by this site. GitHub limits how many searches can run in a short time, so counting several people in a row can mean a wait.</p>
   </section>
 </main>
 <script type="module" src="app.js"></script>

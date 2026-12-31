@@ -1,32 +1,31 @@
 // 結果を人に見せる形にする。文とURLと画像を作るだけで、投稿はしない。
+// t は lang.js の texts.en か texts.ja。
 import { revertRate } from './count.js';
 
 export const SITE = 'https://susumutomita.github.io/pr-meter/';
-const num = (n) => n.toLocaleString('ja-JP');
+const num = (n) => n.toLocaleString('en-US');
 export const percent = (part, whole) => `${part < whole ? Math.floor((part / whole) * 100) : 100}%`;
-export const monthLabel = (month) => { const [y, m] = month.split('-'); return `${y}年${Number(m)}月`; };
 
-export const resultUrl = (r) => `${SITE}?user=${encodeURIComponent(r.user.login)}&month=${r.month}`;
+export const resultUrl = (r, t) => `${SITE}${t.path}?user=${encodeURIComponent(r.user.login)}&month=${r.month}`;
 
-export function shareText(r, f) {
-  const rate = revertRate(r);
+export function shareText(r, f, t) {
   const lines = [
-    `${r.user.login}の${monthLabel(r.month)}`,
+    t.share.title(r.user.login, t.month(r.month)),
     '',
-    `📊 全体のマージ済みPR ${num(r.team)}件`,
-    `📊 参加した人 ${num(r.people)}人${r.peopleAtLeast ? '以上' : ''}`,
-    `📊 個人のマージ済みPR ${num(r.mine)}件`,
-    `📊 ロールバック率 ${rate ? `約${rate.fraction}` : '0件'}（目安）`,
+    `📊 ${t.share.team(num(r.team))}`,
+    `📊 ${t.share.people(num(r.people), r.peopleAtLeast)}`,
+    `📊 ${t.share.mine(num(r.mine))}`,
+    `📊 ${t.share.rate(revertRate(r)?.fraction)}`,
   ];
-  if (f?.ai !== undefined) lines.push(`🤖 AIの跡があるPR ${f.ai < r.mine ? '少なくとも' : ''}${percent(f.ai, r.mine)}`);
-  return [...lines, '', '公開リポジトリだけの数字。あなたは？', '#PRメーター'].join('\n');
+  if (f?.ai !== undefined) lines.push(`🤖 ${t.share.ai(percent(f.ai, r.mine), f.ai < r.mine)}`);
+  return [...lines, '', t.share.end, t.share.tag].join('\n');
 }
 
-export const xUrl = (r, f) =>
-  `https://x.com/intent/post?text=${encodeURIComponent(shareText(r, f))}&url=${encodeURIComponent(resultUrl(r))}`;
+export const xUrl = (r, f, t) =>
+  `https://x.com/intent/post?text=${encodeURIComponent(shareText(r, f, t))}&url=${encodeURIComponent(resultUrl(r, t))}`;
 
 /** 1200×630の画像に、マージ記録表を描く。 */
-export function drawCard(canvas, r, f) {
+export function drawCard(canvas, r, f, t) {
   canvas.width = 1200;
   canvas.height = 630;
   const c = canvas.getContext('2d');
@@ -61,14 +60,14 @@ export function drawCard(canvas, r, f) {
   const rate = revertRate(r);
   box(0, 0, 1200, 630, '#007a3d');
   box(20, 96, 1160, 514, '#ffffff');
-  text('マージ記録表', 600, 68, 48, { weight: 800, color: '#ffffff', align: 'center' });
-  text(`${r.user.login}、${monthLabel(r.month)}`, 600, 152, 34, { align: 'center', max: 1080 });
-  row('月間のマージ済みPR', num(r.team), '件', 238);
-  row('開発に参加した人', num(r.people), r.peopleAtLeast ? '人以上' : '人', 322);
-  row('個人のマージ済みPR', num(r.mine), '件', 406);
-  row('ロールバック率（目安）', rate ? rate.fraction : '0', rate ? '' : '件', 490);
+  text(t.card.title, 600, 68, 48, { weight: 800, color: '#ffffff', align: 'center' });
+  text(t.share.title(r.user.login, t.month(r.month)), 600, 152, 34, { align: 'center', max: 1080 });
+  const [team, people, mine, rollback] = t.card.rows;
+  row(team, num(r.team), t.units.pr, 238);
+  row(people, `${num(r.people)}${r.peopleAtLeast && !t.units.people ? '+' : ''}`, t.units.people + (r.peopleAtLeast ? t.units.atLeastAfter : ''), 322);
+  row(mine, num(r.mine), t.units.pr, 406);
+  row(rollback, rate ? rate.fraction : '0', rate ? '' : t.units.pr, 490);
   box(20, 530, 1160, 80, '#005c2e');
-  const ai = f?.ai === undefined ? '' : `AIの跡があるPR ${f.ai < r.mine ? '少なくとも' : ''}${percent(f.ai, r.mine)}`;
-  text(ai, 60, 582, 32, { color: '#ffd400', weight: 800 });
-  text('PRメーター（公開リポジトリだけ）', 1140, 580, 26, { color: '#ffffff', align: 'right' });
+  if (f?.ai !== undefined) text(t.share.ai(percent(f.ai, r.mine), f.ai < r.mine), 60, 582, 32, { color: '#ffd400', weight: 800 });
+  text(t.card.foot, 1140, 580, 26, { color: '#ffffff', align: 'right' });
 }

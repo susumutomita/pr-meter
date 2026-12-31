@@ -78,3 +78,7 @@ a{color:var(--green-dark)}
 #card{margin:16px 0 0}
 #card img{display:block;width:100%;height:auto;border-radius:4px}
 @media(max-width:560px){.actions .button{flex:1 1 100%}.actions button{flex:1 1 40%;padding:0 8px}}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.top a{padding:8px 0}
+:lang(en) .board h2{letter-spacing:0}
+:lang(en) body,body:lang(en){line-break:auto}
